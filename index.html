@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jQuery Практика</title>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            transition: background-color 0.3s;
+        }
+        .even {
+            background-color: #f0f0f0;
+        }
+        .odd {
+            background-color: white;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+        }
+        input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        input.error {
+            border-color: red;
+            box-shadow: 0 0 5px rgba(255, 0, 0, 0.5);
+            background-color: #ffe6e6;
+            color: #cc0000;
+        }
+        input.error::placeholder {
+            color: #ff6666;
+        }
+        button {
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        #action-button {
+            background-color: #4CAF50;
+        }
+        #action-button:hover {
+            background-color: #45a049;
+        }
+        #reset-button {
+            background-color: #f44336;
+            margin-left: 10px;
+        }
+        #reset-button:hover {
+            background-color: #d32f2f;
+        }
+        #submit-btn {
+            background-color: #2196F3;
+        }
+        #submit-btn:hover {
+            background-color: #1976D2;
+        }
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        #greeting {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e9;
+            border: 1px solid #4CAF50;
+            border-radius: 4px;
+            font-size: 18px;
+            display: none;
+        }
+        .original-title {
+            color: #333;
+        }
+        .modified-title {
+            color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="todo-section">
+        <h1 id="page-title" class="original-title">Мой Список Дел</h1>
+        
+        <div class="button-container">
+            <button id="action-button">Выполнить задания</button>
+            <button id="reset-button">Сбросить</button>
+        </div>
+
+        <ul id="todo-list">
+            <li>Поспать</li>
+            <li>Сделать лабораторную по Web-дизайну</li>
+            <li>Купить продукты</li>
+            <li>Позвонить маме(!!)</li>
+        </ul>
+    </div>
+
+    <div class="container" id="form-section">
+        <h2>Форма приветствия</h2>
+        <form id="greeting-form">
+            <input type="text" id="name-input" name="name" placeholder="Введите ваше имя">
+            <input type="password" id="password-input" name="password" placeholder="Введите пароль">
+            <button type="submit" id="submit-btn">Отправить</button>
+        </form>
+        
+        <div id="greeting"></div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            const originalState = {
+                pageTitle: document.title,
+                todoTitle: $('#page-title').text(),
+                todoItems: $('#todo-list').html(),
+                buttonText: $('#action-button').text(),
+                buttonColor: $('#action-button').css('background-color')
+            };
+
+            $('#action-button').click(function() {
+                $('title').text('jQuery - Практическое задание выполнено!');
+                $('#page-title')
+                    .text('Список дел (Обновлено)')
+                    .removeClass('original-title')
+                    .addClass('modified-title');
+
+                $('#todo-list li').each(function(index) {
+                    if (index % 2 === 0) {
+                        $(this).removeClass('even').addClass('odd');
+                    } else {
+                        $(this).removeClass('odd').addClass('even');
+                    }
+                });
+
+                if (!$('#todo-list li:contains("Изучить jQuery")').length) {
+                    $('#todo-list').append('<li>Изучить jQuery</li>');
+
+                    const lastIndex = $('#todo-list li').length - 1;
+                    if (lastIndex % 2 === 0) {
+                        $('#todo-list li:last').addClass('odd');
+                    } else {
+                        $('#todo-list li:last').addClass('even');
+                    }
+                }
+
+                $(this).text('Задания выполнены!').css('background-color', '#2196F3');
+
+                $('#reset-button').prop('disabled', false);
+            });
+
+            $('#reset-button').click(function() {
+
+                document.title = originalState.pageTitle;
+                $('#page-title')
+                    .text(originalState.todoTitle)
+                    .removeClass('modified-title')
+                    .addClass('original-title');
+
+                $('#todo-list').html(originalState.todoItems);
+
+                $('#action-button')
+                    .text(originalState.buttonText)
+                    .css('background-color', '#4CAF50');
+
+                $('#todo-list li').each(function(index) {
+                    if (index % 2 === 0) {
+                        $(this).removeClass('even').addClass('odd');
+                    } else {
+                        $(this).removeClass('odd').addClass('even');
+                    }
+                });
+
+                $(this).prop('disabled', true);
+            });
+
+            $('#reset-button').prop('disabled', true);
+
+            function validateField(field) {
+                const value = $(field).val().trim();
+                if (value === '') {
+                    $(field).addClass('error');
+                    return false;
+                } else {
+                    $(field).removeClass('error');
+                    return true;
+                }
+            }
+
+            $('#name-input').blur(function() {
+                validateField(this);
+            });
+
+            $('#password-input').blur(function() {
+                validateField(this);
+            });
+
+            $('#name-input, #password-input').focus(function() {
+                $(this).removeClass('error');
+            });
+
+            $('#greeting-form').submit(function(event) {
+                event.preventDefault();
+
+                const isNameValid = validateField('#name-input');
+                const isPasswordValid = validateField('#password-input');
+
+                if (!isNameValid) {
+                    $('#name-input').focus();
+                    $('#greeting').hide();
+                    return;
+                }
+                
+                if (!isPasswordValid) {
+                    $('#password-input').focus();
+                    $('#greeting').hide();
+                    return;
+                }
+
+                const nameValue = $('#name-input').val().trim();
+
+                $('#greeting')
+                    .html(`Привет, <strong>${nameValue}</strong>! Добро пожаловать!`)
+                    .fadeIn(1000);
+
+                $(this)[0].reset();
+            });
+
+            $('#todo-list li').each(function(index) {
+                if (index % 2 === 0) {
+                    $(this).addClass('odd');
+                } else {
+                    $(this).addClass('even');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
